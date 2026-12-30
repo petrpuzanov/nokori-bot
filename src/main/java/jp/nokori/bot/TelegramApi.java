@@ -1,7 +1,7 @@
 package jp.nokori.bot;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.*;
 import java.time.Duration;
@@ -31,6 +31,11 @@ public final class TelegramApi {
                     continue;
                 }
                 throw new ApiException(method + " failed (HTTP " + response.statusCode() + ")");
+            } catch (javax.net.ssl.SSLHandshakeException e) {
+                // TLS failed before the HTTP request could be sent.
+                if (attempt == 0) continue;
+                throw new ApiException(method + " failed: TLS handshake (" +
+                        (e.getCause() == null ? e : e.getCause()).getClass().getSimpleName() + ")");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt(); throw new ApiException(method + " interrupted");
             } catch (ApiException e) { throw e; }

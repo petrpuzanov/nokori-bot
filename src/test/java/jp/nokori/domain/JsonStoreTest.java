@@ -12,6 +12,20 @@ import static org.junit.jupiter.api.Assertions.*;
 final class JsonStoreTest {
     @TempDir Path temp;
 
+    @Test void readsJackson2Dates() throws java.io.IOException {
+        var file = temp.resolve("legacy.json");
+        java.nio.file.Files.writeString(file, """
+                {"nextId":2,"places":{"2":[{"id":"p","name":"Work","point":{"lat":35,"lon":139},
+                "radiusMeters":500,"from":[6,15],"to":[18,0]}]},"shops":{},"lots":{"1":{
+                "id":1,"shop":{"owner":1,"name":"Shop","address":"Station","point":{"lat":35,"lon":139}},
+                "photoId":"photo","description":"Bread","price":500,"deadline":1798635600.000000000,
+                "status":"AVAILABLE","buyer":null,"reservedUntil":null,"pickupCode":null,"watchers":[]}}}
+                """);
+        var state = new JsonStore(file).load();
+        assertEquals(LocalTime.of(6, 15), state.places().get(2L).getFirst().from());
+        assertEquals(Instant.ofEpochSecond(1798635600), state.lots().get(1L).deadline());
+    }
+
     @Test void reloadsFullBookingAndWatchers() {
         var clock = Clock.fixed(Instant.parse("2027-01-01T07:00:00Z"), ZoneOffset.UTC);
         var file = temp.resolve("nokori.json");
