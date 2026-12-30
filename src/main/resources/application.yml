@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: nokori-bot
+  main:
+    web-application-type: none
+nokori:
+  telegram-token: ${TELEGRAM_BOT_TOKEN:}
+  data-file: ${NOKORI_DATA_FILE:data/nokori.json}
